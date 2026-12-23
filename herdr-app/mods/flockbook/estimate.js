@@ -141,7 +141,7 @@ export function markdownHeight(text, width, spans = null, k = 1, zoom = 1) {
   // message with short source lines came out many lines too tall.
   let para = null, lastLevel = null;  // lastLevel: the last list item's nesting, while in a list
   // "**" (bold) is markup, not drawn.
-  const close = () => { if (para) p += proseLines(para.text.replace(/\*\*/g, ""), para.width, para.fs, k) * para.lh + para.extra; para = null; };
+  const close = () => { if (para) p += proseLines(para.text.replace(/\*\*/g, "").replace(/\[([^\]]*)\]\([^)\s]*\)/g, "$1"), para.width, para.fs, k) * para.lh + para.extra; para = null; };
   // The blocks mdblocks.js draws (blocks.js): code boxes and tables on their own, the rest markdown.
   for (const b of splitBlocks(text)) {
     if (b.k === "code") {

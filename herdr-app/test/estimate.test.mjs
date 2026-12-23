@@ -198,3 +198,14 @@ test("a narrow table column with long inline code is guessed at least as drawn (
   assert.ok(guess >= drawn, `${guess} < ${drawn}`);
   assert.ok(guess - drawn < 22, `${guess} is a line or more over ${drawn}`);
 });
+
+// Seen on a Mac (0.17.0): a reply with three links kept an empty gap of three lines above its
+// footer. A link is drawn as its words; its address takes no room.
+test("a link is counted as its words: its address is not drawn", () => {
+  const words = "The review is posted on the pull request and the label is set, so the next seat is up.";
+  const linked = "The [review is posted](https://example.com/some-owner/some-repository/pull/12#pullrequestreview-1234567890) on the [pull request](https://example.com/some-owner/some-repository/pull/12) and the [label](https://example.com/some-owner/some-repository/labels/reviewed-and-signed-off) is set, so the next seat is up.";
+  assert.equal(markdownHeight(linked, W), markdownHeight(words, W));
+  assert.equal(markdownHeight(`- ${linked}`, W), markdownHeight(`- ${words}`, W));
+  // Square brackets with no address after them are drawn as written.
+  assert.equal(markdownHeight("a [note] (aside) b", W), markdownHeight("a [note] (aside) c", W));
+});
