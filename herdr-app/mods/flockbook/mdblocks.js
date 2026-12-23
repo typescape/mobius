@@ -172,7 +172,10 @@ export function markdownView(id, text, t, width, k = 1, links = null, marks = nu
   const prose = (key, b) => {
     const src = marks ? [] : null;
     const view = marked(TextView.markdown(key, linkedMarkdown(b.text, links, b.start ?? 0, src)).selectable(true), src, marks);
-    return k === 1 ? view : view.text_size(16 * k);
+    // The size is always written, the default too. Text with a written size follows Herdr's zoom; a view left
+    // at its own default did not (seen on a Mac at 120%, Flockbook 0.17.0: the column and the footer grew, a
+    // reply's text stayed 16 px), while a row's height is guessed for text that follows it (estimate.js).
+    return view.text_size(16 * k);
   };
   if (blocks.length === 1 && blocks[0].k === "md") return prose(`md-${id}-0`, blocks[0]);
   return v_flex().w_full().children(blocks.map((b, i) =>

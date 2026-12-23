@@ -9,6 +9,7 @@ Mobius starts from Flockbook 0.17.0. Inside the Herdr app the mod and the layout
 Each change is one commit with a test in `herdr-app/test`.
 
 - **Zoom.** Sizes measured from the window are kept in the pixels the mod writes, as Herdr's API asks. Zoomed in, Flockbook cut replies off at the bottom, sized the Overview wider than its block, and opened the Resources window past the right edge of the Herdr window.
+- **Text at a zoom.** A reply's text always has its size written, so it follows Herdr's zoom like everything around it. Left at its default it stayed 16 px while the row heights were guessed for zoomed text, which left wide gaps under replies.
 - **Overview and History** no longer fall back to the chat the first time they are opened.
 - **The chat** shows the picked agent's conversation at the next draw, with no flash of the one before.
 - **A reply's height** counts a link as its words, and counts a long command broken as it is drawn.
