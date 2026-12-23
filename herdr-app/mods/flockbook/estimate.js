@@ -53,9 +53,15 @@ export function proseLines(text, width, fs = FS, k = 1) {
   width = Math.max(fs, width);
   // A word: letters, digits, brackets and the marks gpui keeps inside one. A slash starts a new word:
   // gpui breaks "HC_SESSION/HC_SOCKET" before the slash (measured in the VM).
-  const units = String(text).match(/`[^`]+`|\/?[A-Za-z0-9_\-+.:@#%&=?!'"$<>~^*()[\]{}]+|\s+|./gsu) ?? [];
+  // Inline code wider than the line (a long command) is drawn broken after a space or a slash, like the text
+  // around it, so it is counted in those pieces, each from where the line stands. Counted as one span that
+  // fills each line to its edge, a long command came out a line short (measured on a Mac, 0.17.0: 8 lines
+  // drawn in a 580 px list item, 7 guessed). A piece starts with \u0001: code, with no padding of its own.
+  const units = (String(text).match(/`[^`]+`|\/?[A-Za-z0-9_\-+.:@#%&=?!'"$<>~^*()[\]{}]+|\s+|./gsu) ?? [])
+    .flatMap((u) => u[0] === "`" && (u.length - 2) * CODE_CH * k + CODE_PAD > width
+      ? (u.slice(1, -1).match(/[^\s\/]*\/|[^\s\/]+\s*|\s+/g) ?? []).map((part) => "\u0001" + part) : [u]);
   const wide = (u) => isWide(u.codePointAt(0));
-  const size = (u) => u[0] === "`" && u.length > 1 ? (u.length - 2) * CODE_CH * k + CODE_PAD
+  const size = (u) => u[0] === "\u0001" ? (u.length - 1) * CODE_CH * k : u[0] === "`" && u.length > 1 ? (u.length - 2) * CODE_CH * k + CODE_PAD
     : /^\s+$/.test(u) ? fs * 0.3 * u.length
       : wide(u) ? fs : latinWidth(u, fs);
   let n = 1, w = 0;

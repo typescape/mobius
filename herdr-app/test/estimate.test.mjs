@@ -4,7 +4,7 @@
 // a full-width character 16 px wide, inline code Menlo 8.4 px a character plus 4 px padding each side.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { markdownHeight, rowHeight, lineHeight } from "../mods/flockbook/estimate.js";
+import { markdownHeight, rowHeight, lineHeight, proseLines } from "../mods/flockbook/estimate.js";
 
 const W = 748;
 const LINE = 26, GAP = 10, ITEM_GAP = 4;
@@ -208,4 +208,14 @@ test("a link is counted as its words: its address is not drawn", () => {
   assert.equal(markdownHeight(`- ${linked}`, W), markdownHeight(`- ${words}`, W));
   // Square brackets with no address after them are drawn as written.
   assert.equal(markdownHeight("a [note] (aside) b", W), markdownHeight("a [note] (aside) c", W));
+});
+
+// Measured on a Mac (0.17.0, a screen recording): a command of this shape, as inline code in a nested list item
+// 580 px wide, was drawn in 8 lines, broken after a slash or a space. Counted as one span filled to each
+// line's edge it came out as 7, and the end of the reply was cut off.
+test("a command too long for one line is counted broken after a space or a slash, as it is drawn", () => {
+  const command = "`arch -arm64 \"$VENV/python\" -m unittest integrations/tests/test_first.py integrations/tests/test_user_prompt.py integrations/tests/test_user_tool_decl_parity.py integrations/tests/test_page_notes_first_run.py integrations/tests/test_first_sentences.py integrations/tests/test_demo_case_suite_defs.py integrations/tests/test_user_readback.py integrations/tests/test_module_import_graph.py` → `Ran 492 tests in 3.079s — OK (skipped=17)`";
+  assert.equal(proseLines(command, 580), 8);
+  // Inline code that fits a line is one piece as before: it goes down whole.
+  assert.equal(proseLines("Checked at `0a1b2c3`: two small changes (dropping `settings.reply.description` in the tools file and dropping the new `## Replying` line in the notes, then put back). Both were caught (`2/2`) by the two test files.", 602), 4);
 });
