@@ -57,3 +57,15 @@ test("the content is never wider than the space it is given, and keeps a margin 
   assert.ok("w_full" in body._a && body._a.max_w === 1220, "at most its full width, and it can shrink");
   assert.ok(!("w" in body._a), "no fixed width");
 });
+
+// Herdr's rule (gpui-kit.d.ts): a size from on_size_change is window px; divide it by the zoom before mixing
+// it with a length the mod writes. At 120% the Overview took its block as a fifth wider than it is.
+test("at a zoom, the measured width is kept in the px the mod writes", () => {
+  fake.settings = { zoom: 1.2 };
+  try {
+    const v = new OverviewView(fakeCx());
+    byId(v.render(fakeCx()), "overview")._h.on_size_change({ width: 1200, height: 900 }, fakeCx());
+    assert.equal(v.width, 1000);
+    assert.equal(fake.shared["flockbook.window.height"], 750 + 56, "the height too, and the bar above it as written");
+  } finally { fake.settings = { zoom: 1 }; }
+});

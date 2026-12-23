@@ -2,7 +2,7 @@
 import { div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { theme, spaces, shared, setShared } from "herdr";
-import { tabLabel, tabAgents, agentName, openTab, icon, FADE, watchEdge, noteWindowHeight } from "./state.js";
+import { tabLabel, tabAgents, agentName, openTab, icon, FADE, watchEdge, noteWindowHeight, written } from "./state.js";
 import { openMenu, tabItems } from "./menu.js";
 import { statusMark, startTop, BAR_H } from "./top.js";
 import { quotaRow } from "./quota.js";
@@ -115,7 +115,7 @@ export class OverviewView {
 
     return watchEdge(v_flex().id("overview").size_full().bg(t.background))
       
-      .on_size_change((size, cx) => { noteWindowHeight(size, BAR_H); if (Math.abs(size.width - this.width) >= 1) { this.width = size.width; cx.notify(); } })
+      .on_size_change((size, cx) => { noteWindowHeight(size, BAR_H); const w = written(size.width); if (Math.abs(w - this.width) >= 1) { this.width = w; cx.notify(); } })
       .relative()
       .child(v_flex().id("overview-scroll").size_full().px(32).items_center().overflow_y_scrollbar().child(body));
   }

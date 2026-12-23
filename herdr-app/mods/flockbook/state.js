@@ -1,9 +1,17 @@
 // What every view agrees on: the agent shown in the chat, and the screen in the stack.
 // Kept in shared() so the copies of this mod (one per layout block) see the same value.
-import { agents, panes, focused, shared, setShared, run, spaces, openOverlay, closeOverlay, appHome, readTextFile, layout, window } from "herdr";
+import { agents, panes, focused, shared, setShared, run, spaces, openOverlay, closeOverlay, appHome, readTextFile, layout, window, settings } from "herdr";
 import { loadConfig, updateSeen, setting } from "./config.js";
 
 export const KEY_AGENT = "flockbook.agent";
+
+// Herdr's zoom. A size from on_size_change and an event's position are window px; a length this mod writes
+// (.w(760), a window's width) is drawn that many px times the zoom (gpui-kit.d.ts ScrollPosition). The views
+// keep every measured size in the px they write, so the two can be mixed: `written` on the way in. A
+// window's place (`at`) is window px: `windowPx` on the way out.
+export const appZoom = () => { const z = Number(settings?.()?.zoom); return z > 0 ? z : 1; };
+export const written = (px) => (px ?? 0) / appZoom();
+export const windowPx = (px) => (px ?? 0) * appZoom();
 // The screen in the stack, as this mod last selected it.
 export const KEY_SCREEN = "flockbook.screen";
 export const KEY_FIND = "flockbook.find";   // the last find key ({ c, at }): top.js sets it, the chat's find bar acts on it
@@ -79,7 +87,7 @@ export const PEEK_W = 260, PEEK_GAP = 8;
 export const KEY_WIN_H = "flockbook.window.height";
 // `above`: px of the window above the view (the top bar's 56 for the screens under it).
 export function noteWindowHeight(size, above = 0) {
-  const h = Math.round(size?.height ?? 0) + (size?.height > 0 ? above : 0);
+  const h = Math.round(written(size?.height)) + (size?.height > 0 ? above : 0);
   if (h > 0 && shared(KEY_WIN_H) !== h) setShared(KEY_WIN_H, h);
 }
 export function peekAtEdge(e) {
@@ -87,7 +95,7 @@ export function peekAtEdge(e) {
   // A window, not a popup: a popup sizes to its content and ignores the height. The panel closes
   // itself when the pointer leaves it, and stops presses so they don't drag it.
   const id = openOverlay({ mod: "flockbook", props: { view: "side", peek: true }, kind: "window", frame: "none",
-    at: { x: PEEK_GAP, y: PEEK_GAP }, width: PEEK_W, height: (shared(KEY_WIN_H) ?? 800) - PEEK_GAP * 2 });
+    at: { x: windowPx(PEEK_GAP), y: windowPx(PEEK_GAP) }, width: PEEK_W, height: (shared(KEY_WIN_H) ?? 800) - PEEK_GAP * 2 });
   setShared(KEY_PEEK, id);
   updateSeen();
 }

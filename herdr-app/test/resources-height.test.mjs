@@ -47,3 +47,22 @@ test("the open window keeps its size when its list changes: empty, more items, e
   v.tick(fakeCx());
   assert.equal(log.overlays.length, n, "not opened again");
 });
+
+// Seen on a Mac (0.17.0): the Resources window ran off the right of the Herdr window. A
+// window's place (`at`) is window px and its width is drawn times the zoom, so at 120% a place worked out
+// from sizes in window px landed a fifth of the window's own width too far right.
+test("at a zoom, the window opens inside the Herdr window: placed in window px, sized in the px the mod writes", async () => {
+  const { TopView } = await import("../mods/flockbook/top.js");
+  const { byId } = await import("./stub/ui.mjs");
+  fake.settings = { zoom: 1.2 };
+  try {
+    // A Herdr window 1704 window px wide (1420 as the mod writes), no sidebar.
+    byId(new TopView(fakeCx()).render(fakeCx()), "top-root")._h.on_size_change({ width: 1704, height: 67 }, fakeCx());
+    assert.equal(fake.shared[R.KEY_WIN_W], 1420);
+    R.toggleResources();
+    const o = log.overlays.at(-1);
+    const right = o.at.x + o.width * 1.2;
+    assert.ok(right <= 1704, `its right edge (${right}) is inside the window`);
+    assert.ok(Math.abs(1704 - right - 12 * 1.2) < 1, "and the usual gap from the window's edge, as drawn");
+  } finally { fake.settings = { zoom: 1 }; }
+});

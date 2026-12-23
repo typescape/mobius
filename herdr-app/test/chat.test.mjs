@@ -128,6 +128,21 @@ test("another agent picked: the next draw shows its chat, without waiting for th
   assert.doesNotMatch(textOf(el), /first agent/, "nothing of the agent shown before is drawn");
 });
 
+// Seen on a Mac (0.17.0): replies were cut off at the bottom. The chat took its width in window
+// px, so at a zoom the margins beside the column came out too wide and the column narrower than the 760 px
+// the heights are guessed for.
+test("at a zoom, the chat's width is kept in the px the mod writes, so the column is as wide as guessed", async () => {
+  fake.settings = { zoom: 1.2 };
+  try {
+    const cx = fakeCx();
+    const v = new ChatView(cx); await cx.settle();
+    byId(v.render(cx), "root")._h.on_size_change({ width: 1409, height: 1200 }, cx);
+    assert.ok(Math.abs(v.width - 1409 / 1.2) < 0.01);
+    assert.equal(v.colWidth(), 760);
+    assert.equal(v.columnPad(), Math.floor((1409 / 1.2 - 760) / 2), "margins that leave the column its 760 px");
+  } finally { fake.settings = { zoom: 1 }; }
+});
+
 test("a click on a tool row shows its calls; the row grows", async () => {
   fake.exec = () => jl(header, logLine("c1"), { type: "splice", at: 0, count: 1 }, tools("a1-t2"), end);
   const cx = fakeCx(); const v = new ChatView(cx); await cx.settle(); v.width = 900;

@@ -5,7 +5,7 @@ import { v_flex, h_flex } from "gpui-base";
 import { theme, spaces, run, openOverlay, closeOverlay, props, shared, setShared } from "herdr";
 import { KEY_SIDE_W } from "./resources.js";
 import { openMenu, spaceItems } from "./menu.js";
-import { needing, showNeeds, showOverview, showHistory, showSettings, shownScreen, icon, showSpace, toggleSidebar, sidebarShown, peekClosed, PEEK_W, PEEK_GAP, SPRING } from "./state.js";
+import { needing, showNeeds, showOverview, showHistory, showSettings, shownScreen, icon, showSpace, toggleSidebar, sidebarShown, peekClosed, PEEK_W, PEEK_GAP, SPRING, written } from "./state.js";
 import { statusMark, lightsRoom, BAR_H } from "./top.js";
 import { updateLine } from "./settings.js";
 import { updateSeen, setting } from "./config.js";
@@ -112,7 +112,7 @@ export class SideView {
     const root = v_flex().id("side-root").size_full().px(8).pb(8).gap(2)
       .on_hover((h) => { if (!h) this.leave(); });
     // Docked: its width, so the Resources window knows the whole window's (resources.js).
-    if (!this.floating) root.on_size_change((size) => { const w = Math.round(size?.width ?? 0); if (w > 0 && shared(KEY_SIDE_W) !== w) setShared(KEY_SIDE_W, w); });
+    if (!this.floating) root.on_size_change((size) => { const w = Math.round(written(size?.width)); if (w > 0 && shared(KEY_SIDE_W) !== w) setShared(KEY_SIDE_W, w); });
     // Floating: the panel draws its own surface, as Herdr draws no frame around it.
     if (this.floating) root.on_mouse_down("left", stop).bg(t.chrome).rounded(14).border(1).border_color(t.border).shadow_lg()
       .relative().left(this.slid ? 0 : -PEEK_W).when(this.slid, (el) => el.spring("left", SPRING));

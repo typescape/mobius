@@ -24,7 +24,7 @@
 import { div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { theme, props, shared, setShared, openOverlay, closeOverlay, exec, window } from "herdr";
-import { currentAgent, machineOf, icon, showScreen, sidebarShown, viewOnScreen, SPIN_MS } from "./state.js";
+import { currentAgent, machineOf, icon, showScreen, sidebarShown, viewOnScreen, SPIN_MS, windowPx } from "./state.js";
 import * as sidecar from "./sidecar.js";
 import { GUTTER, columnWidth } from "./estimate.js";
 
@@ -441,7 +441,7 @@ function openPanel(p, extra = {}, old = null) {
   if (shared(KEY_RUN) !== RUN) setShared(KEY_RUN, RUN);
   setShared(KEY_FRAME, p);
   const id = openOverlay({ mod: "flockbook", props: { view: "resources", drawer: p.drawer, ...extra }, kind: "window", frame: "none",
-    at: p.at, width: p.width, height: p.height });
+    at: { x: windowPx(p.at.x), y: windowPx(p.at.y) }, width: p.width, height: p.height });
   setShared(KEY_OPEN, id);
   if (old && old !== id) closeOverlay(old);
 }

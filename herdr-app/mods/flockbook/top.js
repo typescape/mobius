@@ -5,7 +5,7 @@ import { h_flex } from "gpui-base";
 import { theme, layout, window, settings, openOverlay, run, setAgentOrder, nextCommand, shared, setShared } from "herdr";
 import { openMenu, tabItems } from "./menu.js";
 import { spaceAgents, spaceTabs, activeTab, currentTerminal, tabLabel, screenFor, showTab, closeTab, openTerminal, showNeeds, icon, tabAgents, shownScreen,
-  SPIN_MS, FADE, sidebarShown, toggleSidebar, loadSidebar, showScreen, showOverview, showSettings, togglePalette, showHistory, watchEdge, KEY_FIND, viewOnScreen, windowUp } from "./state.js";
+  SPIN_MS, FADE, sidebarShown, toggleSidebar, loadSidebar, showScreen, showOverview, showSettings, togglePalette, showHistory, watchEdge, KEY_FIND, viewOnScreen, windowUp, written } from "./state.js";
 import { loadConfig, pollUpdate, updateDot, stepTextSize } from "./config.js";
 import { dragger, dropPlace } from "./drag.js";
 import { toggleResources, pollResources, panelOpen, badgeFor, KEY_ON, KEY_WIN_W, KEY_SIDE_W } from "./resources.js";
@@ -197,7 +197,7 @@ export function topBar(t, over = false) {
   // round backing when drawn over content, like the capsules.
   return watchEdge(h_flex().id("top-root").w_full().h(BAR_H).min_w(0))
     // The window's width, for where the Resources window opens (window() has no size).
-    .on_size_change((size) => { const w = Math.round(size?.width ?? 0); if (w > 0 && shared(KEY_WIN_W) !== w) setShared(KEY_WIN_W, w); })
+    .on_size_change((size) => { const w = Math.round(written(size?.width)); if (w > 0 && shared(KEY_WIN_W) !== w) setShared(KEY_WIN_W, w); })
     .pl(left).pr(left + (side ? 0 : 36)).gap(8).items_center()
     .when(!over, (el) => el.bg(t.background))
     // A newer Flockbook while the sidebar is hidden: a small dot on its button, until it opens or Not now.

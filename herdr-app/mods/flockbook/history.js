@@ -9,7 +9,7 @@ import { v_flex, h_flex, Input, InputState, v_virtual_list, VirtualListScrollHan
 import { theme, spaces, agents, run, notify, shared, setShared, appHome, readTextFile, writeTextFile } from "herdr";
 import * as sidecar from "./sidecar.js";
 import { setting } from "./config.js";
-import { icon, watchEdge, noteWindowHeight, viewOnScreen, windowUp, showScreen, openTab, tabLabel } from "./state.js";
+import { icon, watchEdge, noteWindowHeight, viewOnScreen, windowUp, showScreen, openTab, tabLabel, written } from "./state.js";
 import { startTop, BAR_H } from "./top.js";
 import { markdownView, MARK } from "./mdblocks.js";
 import { bubbleWidth, bubbleTextWidth, BUBBLE_PAD_X, BUBBLE_PAD_Y, BUBBLE_GAP, CHIP_H, IMAGES_FS } from "./metrics.js";
@@ -555,7 +555,7 @@ export class HistoryView {
     const off = !historyOn();
     // Another pick, or another search: the preview starts at its hit again.
     if (this.endOf && this.endOf !== this.current()?.path) this.endOf = null;
-    return watchEdge(h_flex().id("history-screen").size_full().bg(t.background).on_size_change((size) => { noteWindowHeight(size, BAR_H); if (size?.width > 0) this.width = Math.round(size.width); })
+    return watchEdge(h_flex().id("history-screen").size_full().bg(t.background).on_size_change((size) => { noteWindowHeight(size, BAR_H); if (size?.width > 0) this.width = Math.round(written(size.width)); })
       .on_key_down((e, cx) => {
         const k = e?.key, m = e?.modifiers ?? {};
         if (k === "escape") { cx.stop_propagation?.(); this.back(cx); }
