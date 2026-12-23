@@ -1,3 +1,29 @@
+# Mobius
+
+Mobius is [Infinit](https://github.com/typescape)'s flavour of [Flockbook](https://github.com/minchenlee/flockbook), the chat layout and mod for the [Herdr](https://herdr.dev) app. Flockbook is written by Minchen Lee and is MIT-licensed. Mobius keeps its licence and its history, and adds fixes and changes of our own on top.
+
+Mobius starts from Flockbook 0.17.0. Inside the Herdr app the mod and the layout still carry the name `flockbook`.
+
+## What Mobius changes
+
+Each change is one commit with a test in `herdr-app/test`.
+
+- **Zoom.** Sizes measured from the window are kept in the pixels the mod writes, as Herdr's API asks. Zoomed in, Flockbook cut replies off at the bottom, sized the Overview wider than its block, and opened the Resources window past the right edge of the Herdr window.
+- **Overview and History** no longer fall back to the chat the first time they are opened.
+- **The chat** shows the picked agent's conversation at the next draw, with no flash of the one before.
+- **A reply's height** counts a link as its words, and counts a long command broken as it is drawn.
+- **The Overview** stays inside its block, and **History's folder filter** cuts a long name.
+
+## Using it
+
+Mobius has no release of its own yet. Install Flockbook 0.17.0 as described below, then copy `herdr-app/mods/flockbook` from this repository over the installed mod. Flockbook's helper program is used as released.
+
+Run the mod's tests with `npm test` in `herdr-app`.
+
+What follows is Flockbook's own README at 0.17.0.
+
+---
+
 # Flockbook
 
 > **Unofficial.** Flockbook is not affiliated with, endorsed by, or supported by Herdr, Inc. It uses only Herdr's public APIs.
