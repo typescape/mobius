@@ -71,7 +71,7 @@ export function command(c) {
 // work: the key commands, the screen sync, the saved sidebar state. Should the app hand one key
 // to every copy, the first acts and the others see it in KEY_CMD and skip it.
 export function startTop(cx, owner, view) {
-  owner.seen = undefined;
+  if (view === "top") forgetScreen();
   cx?.timer?.every(SYNC_MS, () => syncScreen(owner));
   cx?.spawn?.(async (cx) => {
     for (;;) {
@@ -104,11 +104,17 @@ export function startTop(cx, owner, view) {
 // Keeps the screen right for the shown tab: the chat for an agent, the tab's terminals for a
 // shell. It acts only when the tab changes or an agent starts or stops in it, so a choice
 // made by hand (Needs you, the tab's terminals) stays until then.
-export function syncScreen(owner) {
+// KEY_SYNCED: the tab and screen last matched, one note for every view's bar, kept in shared() so every
+// copy of this mod reads the same one. Each screen draws a bar of its own, and a note kept per bar made a
+// screen opened for the first time (Overview, History) take the tab as changed and go back to the chat.
+// The bar block (view "top") forgets it when it starts.
+const KEY_SYNCED = "flockbook.screen.synced";
+export const forgetScreen = () => { if (shared(KEY_SYNCED) != null) setShared(KEY_SYNCED, null); };
+export function syncScreen(_owner) {
   const tab = activeTab();
-  const now = tab ? `${tab.id}:${screenFor(tab)}` : null;
-  if (now === owner.seen) return;
-  owner.seen = now;
+  const now = tab ? `${tab.id}:${screenFor(tab)}` : "";   // "": no tab. Nothing noted yet reads as null.
+  if (shared(KEY_SYNCED) === now) return;
+  setShared(KEY_SYNCED, now);
   if (!tab) return;
   // layout() is the file, not the live tree, so the shown screen is unknown: select it outright.
   showScreen(screenFor(tab));

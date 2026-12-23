@@ -4,7 +4,7 @@ import { fake, log, reset } from "./stub/herdr.mjs";
 import { textOf, byId } from "./stub/ui.mjs";
 import { fakeCx } from "./fake-cx.mjs";
 import { agent, space } from "./fixtures.mjs";
-import { TopView } from "../mods/flockbook/top.js";
+import { TopView, startTop, syncScreen } from "../mods/flockbook/top.js";
 import { KEY_AGENT } from "../mods/flockbook/state.js";
 
 const tab = (id, index, extra = {}) => ({ id, index, name: String(index), named: false, active: false, status: null, panes: 1, zoomed: false, settled: false, settled_at: null, changed_at: null, working_since: null, ...extra });
@@ -59,6 +59,30 @@ test("the screen follows the shown tab when it changes (keys, new tab), not othe
   fake.agents.push(agent("t5", "idle", { tab: "tb-sh" }));
   top.sync();
   assert.deepEqual(log.run.at(-1), ["layout.select", { stack: "screen", child: "chat" }], "an agent started in the shell tab");
+});
+
+test("a screen opened for the first time keeps the screen picked by hand: its bar does not take the tab as changed", () => {
+  const top = new TopView(fakeCx());
+  top.sync();
+  log.run = [];
+  // Overview is picked by hand, and its view starts a bar of its own for the first time.
+  const overview = {};
+  startTop(fakeCx(), overview, "overview");
+  syncScreen(overview);
+  assert.deepEqual(log.run, [], "the chat is not selected again over Overview");
+  fake.spaces[0].tabs.forEach((x) => { x.active = x.id === "tb-sh"; });
+  syncScreen(overview);
+  assert.deepEqual(log.run, [["layout.select", { stack: "screen", child: "tab" }]], "a real tab change still selects");
+  log.run = [];
+  top.sync();
+  assert.deepEqual(log.run, [], "and the other bar does not select it a second time");
+});
+
+test("the bar block starting again selects the screen outright: the shown screen is unknown then", () => {
+  new TopView(fakeCx()).sync();
+  log.run = [];
+  new TopView(fakeCx()).sync();
+  assert.deepEqual(log.run, [["layout.select", { stack: "screen", child: "chat" }]]);
 });
 
 test("key commands: move the tab, open the terminal, Needs you", () => {

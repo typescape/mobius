@@ -9,7 +9,7 @@ import { fakeCx } from "./fake-cx.mjs";
 import { agent, space } from "./fixtures.mjs";
 import * as R from "../mods/flockbook/resources.js";
 import { forgetCommands } from "../mods/flockbook/sidecar.js";
-import { syncScreen } from "../mods/flockbook/top.js";
+import { syncScreen, forgetScreen } from "../mods/flockbook/top.js";
 import { showScreen } from "../mods/flockbook/state.js";
 
 const jl = (...lines) => ({ code: 0, stdout: lines.map((l) => JSON.stringify(l)).join("\n") + "\n", stderr: "" });
@@ -39,7 +39,7 @@ function cxWithFocus() {
 const runAfter = (cx, ms) => { for (const t of cx.timers.filter((t) => t.once && t.ms === ms)) t.f(cx); };
 
 beforeEach(() => {
-  reset(); forgetCommands(); R.forgetResources(); R.forgetCache();
+  reset(); forgetCommands(); forgetScreen(); R.forgetResources(); R.forgetCache();
   fake.spaces = [space("sp1", { tabs: [{ id: "tb-t1", index: 1, name: "1", active: true, status: "idle", panes: 1, settled: false }] })];
   fake.agents = [agent("t1", "idle")];
 });
@@ -56,7 +56,7 @@ test("the Flockbook layout, and a layout not known yet: the screen is selected a
   fake.layout = own();
   syncScreen({});
   assert.deepEqual(selects(), [["layout.select", { stack: "screen", child: "chat" }]]);
-  log.run = []; fake.layout = null;
+  log.run = []; fake.layout = null; forgetScreen();
   syncScreen({});
   assert.deepEqual(selects(), [["layout.select", { stack: "screen", child: "chat" }]]);
 });
