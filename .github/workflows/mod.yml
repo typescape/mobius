@@ -1,0 +1,35 @@
+# Mobius changes the Herdr app mod, so this runs the mod's tests. Flockbook's own workflows (the Mac app, the
+# Rust helper on three systems, releases) are not here: Mobius builds and releases none of those yet.
+name: Mod tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mod-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  mod:
+    name: Herdr app mod tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # test/known-files.test.mjs reads Flockbook's release tags, which this repository does not carry.
+      - name: Fetch Flockbook's release tags
+        run: git fetch --quiet --tags https://github.com/minchenlee/flockbook.git
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: npm test
+        working-directory: herdr-app
+        run: npm test
