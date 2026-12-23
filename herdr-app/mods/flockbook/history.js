@@ -382,7 +382,7 @@ export class HistoryView {
     const seg = (id, label, on, tip, act) => div().id(id).tooltip(tip).h(24).px(10).flex().items_center().rounded(6).text_size(12).flex_none()
       .text_color(on ? t.foreground : t.muted).when(on, (el) => el.bg(t.selected))
       .when(!on, (el) => el.hover((s) => s.text_color(t.foreground)))
-      .on_click((_e, cx) => act(cx)).child(label);
+      .on_click((_e, cx) => act(cx)).child(div().max_w(200).truncate().child(label));
     // An agent's mark: a gray monogram chip, as a space has in the sidebar (gray first: colour is for state only).
     const badge = (agent) => div().size(22).flex_none().flex().items_center().justify_center().rounded(6).text_size(10.5).font_semibold()
       .bg(t.raised).border(1).border_color(t.border).text_color(t.muted).tooltip(NAMES[agent] ?? agent)
