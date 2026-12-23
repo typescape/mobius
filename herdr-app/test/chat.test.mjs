@@ -6,6 +6,7 @@ import { fakeCx } from "./fake-cx.mjs";
 import { agent, space } from "./fixtures.mjs";
 import { ChatView, chipIcon, oneLine, INSTALL_COMMAND } from "../mods/flockbook/chat.js";
 import { MenuView } from "../mods/flockbook/menu.js";
+import { KEY_AGENT } from "../mods/flockbook/state.js";
 import { parseAnswer, forgetCommands } from "../mods/flockbook/sidecar.js";
 import { pictureBox, GUTTER } from "../mods/flockbook/estimate.js";
 import { emptyFeed, applyFeed, applyOlder, olderFrom } from "../mods/flockbook/feedstate.js";
@@ -108,6 +109,23 @@ test("the chat loads the shown agent's feed, opens at the newest row, and passes
   v.render(cx);
   assert.equal(lastList._args.n, 4);
   assert.match(textOf(lastList._args.render({ start: 3, end: 4 })[0]), /Worked 36s/);
+});
+
+test("another agent picked: the next draw shows its chat, without waiting for the next check", async () => {
+  fake.agents = [agent("t1", "working"), agent("t2", "idle")];
+  fake.exec = (_cmd, args) => (args.includes("t2")
+    ? jl(header, logLine("d1", "/logs/two.jsonl"), { type: "splice", at: 0, count: 1 }, user("u2", "The second agent's question"), end)
+    : jl(header, logLine("c1"), { type: "splice", at: 0, count: 1 }, user("u1", "The first agent's question"), end));
+  const cx = fakeCx();
+  const v = new ChatView(cx); await cx.settle();
+  v.width = 900;
+  v.render(cx);
+  assert.equal(v.address, "t1");
+  assert.match(textOf(lastList._args.render({ start: 0, end: 1 })[0]), /first agent/);
+  fake.shared[KEY_AGENT] = "t2";
+  const el = v.render(cx);
+  assert.equal(v.address, "t2", "the draw itself moves to the picked agent");
+  assert.doesNotMatch(textOf(el), /first agent/, "nothing of the agent shown before is drawn");
 });
 
 test("a click on a tool row shows its calls; the row grows", async () => {

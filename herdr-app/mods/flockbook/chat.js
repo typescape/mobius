@@ -652,6 +652,8 @@ export class ChatView {
 
   draw(cx) {
     const t = theme();
+    const shownNow = currentAgent()?.address ?? null;
+    if (shownNow !== this.address) { this.switchTo(shownNow); this.lastPoll = 0; }
     const f = this.feed();
     let main;
     if (!f) main = this.center(t, "No agent to show. Start one with +.");
