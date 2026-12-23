@@ -101,7 +101,7 @@ export class OverviewView {
       .child(h_flex().flex_wrap().gap(GAP).children(g.items.map((it) => this.card(it, t, w))));
 
     const quota = quotaRow(t);
-    const body = v_flex().w(inner).gap(28).pt(20).pb(48)
+    const body = v_flex().w_full().max_w(inner).gap(28).pt(20).pb(48)
       .child(h_flex().items_start()
         .child(v_flex().flex_1().gap(4)
           .child(div().text_size(26).font_semibold().text_color(t.foreground).child(greeting(new Date().getHours())))
@@ -117,6 +117,6 @@ export class OverviewView {
       
       .on_size_change((size, cx) => { noteWindowHeight(size, BAR_H); if (Math.abs(size.width - this.width) >= 1) { this.width = size.width; cx.notify(); } })
       .relative()
-      .child(v_flex().id("overview-scroll").size_full().items_center().overflow_y_scrollbar().child(body));
+      .child(v_flex().id("overview-scroll").size_full().px(32).items_center().overflow_y_scrollbar().child(body));
   }
 }

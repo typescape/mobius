@@ -46,3 +46,14 @@ test("ago and greeting", () => {
   assert.equal(ago(null, now), "");
   assert.equal(greeting(9), "Good morning"); assert.equal(greeting(15), "Good afternoon"); assert.equal(greeting(21), "Good evening");
 });
+
+// Seen on a Mac (0.17.0): with the sidebar docked the content was cut off at both edges.
+test("the content is never wider than the space it is given, and keeps a margin on each side", () => {
+  const v = new OverviewView(fakeCx());
+  v.width = 1400;
+  const scroll = byId(v.render(fakeCx()), "overview-scroll");
+  assert.equal(scroll._a.px, 32);
+  const body = scroll.kids[0];
+  assert.ok("w_full" in body._a && body._a.max_w === 1220, "at most its full width, and it can shrink");
+  assert.ok(!("w" in body._a), "no fixed width");
+});
